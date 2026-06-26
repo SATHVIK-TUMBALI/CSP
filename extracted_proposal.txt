@@ -1,0 +1,510 @@
+Government of Andhra Pradesh
+
+Panchayati Raj & Rural Development Department
+
+VILLAGE PROBLEM PRIORITY RANKING SYSTEM
+
+AI-Powered Complaint Management & Prioritization Platform
+
+VPPRS – Project Proposal & Technical Documentation
+
+Version 1.0  |  June 2025  |  Classification: Government Restricted
+
+Submitted to: Principal Secretary, Panchayati Raj
+
+Sachivalayam Digital Governance Initiative
+
+Executive Summary
+
+Village administrations across Andhra Pradesh receive hundreds of complaints daily spanning infrastructure, sanitation, water supply, electricity, education, and healthcare. Today, these are managed manually — verbally reported, individually processed, and resolved on a first-come-first-serve basis without objective prioritization.
+
+The Village Problem Priority Ranking System (VPPRS) is an AI-powered platform designed to transform this process. VPPRS automatically collects citizen complaints, detects and merges duplicates, generates concise AI summaries, and ranks all village issues from highest to lowest priority using a transparent, weighted scoring formula. Sachivalayam officers receive a single intelligent dashboard replacing hundreds of manual complaint reviews.
+
+| Key Impact Metrics (Projected) • 70–85% reduction in duplicate complaint processing time • 40% faster resolution of critical public safety issues • 100% objective, data-driven prioritization replacing manual judgment • Single officer dashboard consolidating all village issues into one ranked view • Village Health Score enabling state-level comparison and budget allocation |
+
+
+This document contains the complete problem statement, solution architecture, AI pipeline specification, technical stack, implementation roadmap, and an interactive prototype reference for the VPPRS platform.
+
+1. Problem Statement
+
+1.1 Current State of Village Complaint Management
+
+Sachivalayam officers across Andhra Pradesh face a daily challenge that is both administratively overwhelming and governance-critical. The existing complaint management process suffers from four fundamental failures:
+
+Problem 1: Fragmented, Unstructured Complaint Submission
+
+Citizens report problems verbally at the Sachivalayam counter, via phone calls, or through informal WhatsApp messages. There is no standardized channel that captures the nature, location, severity, or visual evidence of the problem. Officers rely on memory and handwritten notes.
+
+Problem 2: Massive Duplication of Complaints
+
+A single road damage in a village may be reported 20–150 times by different citizens over several weeks. Each report is treated as an independent complaint. Officers spend the majority of their time reading, categorizing, and responding to what are effectively the same issue reported repeatedly.
+
+| Real Example One broken road near a temple junction in a village was reported as: • "Road is broken near the temple" • "Big potholes causing bike accidents" • "Road beside school is damaged" • "Huge potholes on temple road" • "Children fall while going to school" Without deduplication, all 5 (or 42) are read and processed individually. |
+
+
+Problem 3: No Objective Prioritization
+
+The current system operates on first-come-first-served basis. A minor bench repair reported before a collapsed school roof would be addressed first. Critical public safety issues — broken bridges, drainage overflow during monsoon, contaminated water — may remain unresolved for weeks while less urgent issues consume officer time.
+
+Problem 4: No Escalation Visibility
+
+Higher officials — District Collectors, DRDA officers, department heads — have no real-time view of which villages face critical problems. Budget allocation and resource deployment happen without objective data on ground reality.
+
+1.2 Impact of the Current System
+
+Delayed resolution of life-critical issues (broken water pipelines, school roof damage)
+
+Officer burnout from reading hundreds of repetitive complaints
+
+Citizen frustration from lack of transparent status tracking
+
+Inefficient allocation of government repair budgets
+
+No accountability metric for ward-level or village-level performance
+
+1.3 Opportunity
+
+Advances in Natural Language Processing (NLP), Computer Vision, and AI summarization now make it technically feasible to automate complaint deduplication, grouping, and prioritization at scale. The VPPRS platform leverages these capabilities within the existing Sachivalayam workflow, requiring zero change to citizen behavior while dramatically improving officer efficiency and governance outcomes.
+
+2. Proposed Solution
+
+2.1 Solution Overview
+
+VPPRS is a web and mobile platform with an embedded AI processing engine. Citizens submit complaints via a simple mobile interface or at the Sachivalayam counter through an officer. The AI engine processes every complaint automatically and presents officers with a ranked, summarized, decision-ready dashboard.
+
+2.2 User Roles
+
+Role 1: Citizen
+
+Submit complaints via mobile app or web browser
+
+Upload photos and short video clips as evidence
+
+Tag location via GPS or map selection
+
+Submit anonymously or with registered identity
+
+Track complaint status in real time
+
+Receive notifications when issue is resolved
+
+Role 2: Sachivalayam Officer
+
+Register complaints on behalf of walk-in citizens
+
+Upload photos, videos, and field notes
+
+Verify complaints with field confirmation
+
+Review AI-generated issue summaries
+
+View ranked village problem dashboard
+
+Present critical complaints to higher officials via the platform
+
+Mark issues as resolved and notify citizens
+
+Monitor Village Health Score and track overall village service quality
+
+3. AI Processing Pipeline
+
+Every complaint submitted to VPPRS passes through a 9-stage AI processing pipeline before appearing on the officer dashboard. This pipeline runs automatically within seconds of submission.
+
+| # | Stage | Description |
+| 1 | Complaint Submitted | Citizen or officer submits complaint with text, image, video, location |
+| 2 | AI Image Analysis | Computer vision detects issue type, severity, and visual cues |
+| 3 | AI Text Analysis | NLP extracts key entities, maps to category, detects language |
+| 4 | Location Detection | GPS tagging, geocoding, and map overlay for spatial clustering |
+| 5 | Duplicate Detection | Semantic similarity, image hash, location proximity merging |
+| 6 | Complaint Grouping | Clusters related complaints into a single master issue |
+| 7 | AI Summary Generation | Auto-generates concise officer-ready summary from all inputs |
+| 8 | Priority Score Calculation | Weighted formula across 7 factors produces 0–100 score |
+| 9 | Rank & Dashboard | Officer dashboard displays ranked issues with full context |
+
+
+3.1 Duplicate Detection
+
+Duplicate detection is the most impactful feature of the VPPRS platform. The AI uses four simultaneous signals to identify complaints describing the same underlying issue:
+
+Semantic Text Similarity: NLP models (sentence transformers) convert complaint text to vector embeddings. Complaints with cosine similarity > 0.85 are flagged as potential duplicates.
+
+Image Similarity: Perceptual hashing and CLIP-based image embeddings compare uploaded photos. Visually similar images from the same area are matched.
+
+Location Proximity: GPS coordinates are clustered using DBSCAN. Complaints within 150 meters are considered geographically co-located.
+
+Time Proximity: Complaints submitted within a 30-day window for the same location and category are grouped together.
+
+| Result 42 individual citizen complaints about road damage near Temple Junction are merged into 1 master issue: Issue #14 — Road Damage near Temple Junction Reported by: 42 Citizens | Priority Score: 96/100 | Status: Pending AI Summary: Major road damage with multiple potholes near Temple Junction causing transportation delays and safety risks, particularly for school children and two-wheelers. Urgent repair required. |
+
+
+3.2 AI Summary Generation
+
+Once complaints are grouped, the AI generates a single concise summary for each master issue. The summary is designed to give the officer everything they need in under 60 words:
+
+Nature and severity of the problem
+
+Specific location with landmark references
+
+Who is affected and how (school children, vehicles, homes)
+
+Safety risk assessment
+
+Number of citizens who reported the issue
+
+3.3 Priority Score Calculation
+
+The VPPRS Priority Score uses a weighted formula across 7 factors. Each factor is scored on a normalized 0–10 scale, then combined with the weights below to produce a final score of 0–100:
+
+| # | Factor | Weight | Example Scale |
+| 1 | Severity of Issue | 30% | Road crack → Medium; Bridge collapse → Critical |
+| 2 | Public Safety Risk | 25% | Broken streetlight → Medium; Collapsed pole → Critical |
+| 3 | Number of Citizens Reporting | 15% | 2 complaints → Low; 150+ complaints → High |
+| 4 | Complaint Age (Unresolved) | 10% | Today → Low; 60 days unresolved → High |
+| 5 | Population Affected | 10% | One household → Low; Entire village → Very High |
+| 6 | Government Asset Importance | 5% | Broken bench → Low; Primary Health Center → Critical |
+| 7 | Officer Verification | 5% | Increases score when field-verified by officer |
+
+
+Formula: Priority Score = (Severity × 0.30) + (Safety Risk × 0.25) + (Complaint Count × 0.15) + (Age × 0.10) + (Population Impact × 0.10) + (Asset Importance × 0.05) + (Officer Verification × 0.05) × 10
+
+4. Officer Dashboard
+
+The Officer Dashboard is the primary interface for Sachivalayam officers. It replaces the manual complaint reading process with a ranked, summarized, decision-ready view of all village problems.
+
+4.1 Problem Priority Ranking View
+
+The dashboard displays all active village issues ranked by Priority Score in descending order:
+
+| Rank | Problem | Reports | Priority Score | Status |
+| 1 | Drainage Overflow | 84 | 98/100 | Critical |
+| 2 | Drinking Water Supply | 52 | 94/100 | High |
+| 3 | School Roof Damage | 24 | 90/100 | High |
+| 4 | Broken Road – Temple Junction | 45 | 86/100 | Medium |
+| 5 | Streetlights – Ward 3 | 18 | 72/100 | Medium |
+
+
+4.2 Dashboard Panels
+
+Panel A: Issue Detail View
+
+Clicking any ranked issue opens a full detail panel showing: AI-generated summary, all original complaint text, attached photos and videos, GPS map of complaint locations, priority factor breakdown, and a one-click escalate/resolve action.
+
+Panel B: Analytics View
+
+Complaint volume trends by week/month
+
+Most-reported issue categories
+
+Average resolution time by category
+
+Ward-wise complaint heatmap
+
+Department-wise issue assignment tracking
+
+Panel C: Village Health Score
+
+A composite score (0–100) reflecting the overall service quality of the village. Displayed prominently on the dashboard and updated in real time as issues are resolved or new ones are reported.
+
+5. Village Health Score
+
+The Village Health Score is a composite governance metric that provides higher officials with an at-a-glance view of the condition of each village. It is calculated as a weighted average of unresolved issue severity across 6 infrastructure categories:
+
+| Category | Weight | Indicators |
+| Roads | 20% | Potholes, broken roads, culverts |
+| Water Supply | 20% | Drinking water, pipe leakages, borewells |
+| Sanitation & Drainage | 20% | Overflow, blocked drains, open defecation |
+| Street Lighting | 10% | Non-functional streetlights, dark zones |
+| Education Infrastructure | 15% | School building, toilets, classroom condition |
+| Healthcare Infrastructure | 15% | PHC condition, medicines, medical equipment |
+
+
+5.1 Score Interpretation
+
+82–100 / 100  →  Good: Village is well-maintained, minor issues pending
+
+56–81 / 100   →  Needs Attention: Multiple issues pending, officer follow-up required
+
+35–55 / 100   →  At Risk: Systemic issues across multiple categories
+
+0–34 / 100    →  Critical: Immediate intervention required, escalate to district level
+
+5.2 Use Cases for Higher Officials
+
+Compare Village Health Scores across all panchayats in a district
+
+Prioritize budget allocation to lowest-scoring villages
+
+Track improvement trends over time (monthly, quarterly)
+
+Reward high-performing gram panchayats with recognition
+
+Identify systemic failures (e.g., all villages with water score < 40)
+
+6. System Architecture
+
+The VPPRS platform follows a microservices architecture deployed on government-approved cloud infrastructure. The architecture is designed for high availability, data security, and horizontal scalability.
+
+6.1 Architecture Layers
+
+Layer 1: Presentation (Client Tier)
+
+Citizen Mobile App (Flutter): Android & iOS, offline-capable PWA
+
+Officer Web Dashboard (React.js/Next.js): Desktop-optimized, role-based access
+
+SMS Interface: Basic complaint submission for feature phone users
+
+Layer 2: API Gateway & Authentication
+
+API Gateway (Kong/AWS API Gateway): Rate limiting, routing, SSL termination
+
+Identity Provider (Keycloak): OAuth 2.0, role-based access control, Aadhaar integration
+
+Load Balancer: Geographic distribution, auto-scaling triggers
+
+Layer 3: Application Microservices
+
+Complaint Service: CRUD operations, status management, notification dispatch
+
+AI Processing Service: Orchestrates the 9-stage AI pipeline
+
+Dashboard Service: Priority ranking, aggregation, analytics API
+
+Notification Service: SMS/email/push notifications to citizens and officers
+
+Reporting Service: Analytics, exports, Village Health Score computation
+
+Layer 4: AI/ML Engine
+
+Text NLP Model: Sentence-BERT for semantic similarity, category classification
+
+Image Analysis Model: CLIP for image similarity, YOLOv8 for damage detection
+
+Summarization Model: Fine-tuned Llama/Mistral for government-domain summaries
+
+Priority Scoring Engine: Rule-based weighted formula with ML-calibrated weights
+
+Layer 5: Data Tier
+
+PostgreSQL + PostGIS: Primary relational database with geospatial extensions
+
+Pinecone/Qdrant: Vector database for semantic similarity search
+
+Redis: Session caching, real-time dashboard updates
+
+AWS S3/Azure Blob: Media storage (images, videos)
+
+Apache Kafka: Async message queue for complaint processing pipeline
+
+6.2 Data Flow Diagram (Textual)
+
+| Architecture Narrative Citizen submits complaint → Mobile App / Web → API Gateway (auth + rate limit) → Complaint Service (stores to PostgreSQL) → Kafka Queue → AI Processing Service → [Image Analysis | Text Analysis | Location Detection] → Duplicate Detection Engine (queries Qdrant vector DB) → Complaint Grouper → AI Summarizer → Priority Score Engine → Dashboard Service → Officer Dashboard (real-time via WebSocket) Parallel: Notification Service sends acknowledgement SMS to citizen. Officer verification updates score. Resolved status triggers citizen notification. |
+
+
+7. Technical Specifications
+
+7.1 Technology Stack
+
+| Layer | Technology | Purpose |
+| Frontend | React.js / Next.js | Responsive web + PWA for mobile access |
+| Mobile App | Flutter | Android & iOS app for citizens and officers |
+| Backend API | FastAPI (Python) | High-performance REST API, async processing |
+| AI/ML Engine | Python, PyTorch, HuggingFace | NLP, Computer Vision, Similarity Models |
+| Database | PostgreSQL + Redis | Relational DB + caching layer |
+| Vector DB | Pinecone / Qdrant | Semantic similarity search for duplicate detection |
+| Cloud Storage | AWS S3 / Azure Blob | Image and video storage for complaint media |
+| Auth | Keycloak / OAuth 2.0 | Government-grade identity and access management |
+| GIS | PostGIS + Leaflet.js | Geospatial complaint mapping and clustering |
+| Messaging | Apache Kafka | Async complaint processing and notifications |
+| DevOps | Docker + Kubernetes | Container orchestration, auto-scaling |
+| Monitoring | Prometheus + Grafana | Real-time system health and usage analytics |
+
+
+7.2 AI Models and Algorithms
+
+Semantic Duplicate Detection
+
+Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+
+Languages Supported: Telugu, Hindi, English
+
+Similarity Threshold: Cosine similarity ≥ 0.85 for duplicate flagging
+
+Processing Time: < 200ms per complaint
+
+Image Analysis
+
+Damage Detection: YOLOv8 fine-tuned on infrastructure damage dataset
+
+Image Similarity: OpenAI CLIP embeddings for perceptual matching
+
+Categories Detected: Road damage, flooding, drainage blockage, building damage, garbage accumulation, broken streetlight, water leakage
+
+AI Summarization
+
+Base Model: Mistral-7B fine-tuned on Telugu/English civic complaint corpus
+
+Output: 40–60 word officer-ready summary in English and Telugu
+
+Latency: < 2 seconds for summary generation
+
+7.3 Security & Compliance
+
+End-to-end TLS 1.3 encryption for all data in transit
+
+AES-256 encryption for all data at rest
+
+CERT-In compliant cloud hosting (NIC or MeitY-empanelled providers)
+
+Aadhaar-based officer authentication via eKYC
+
+Anonymous citizen submission supported (no PII required)
+
+Data residency: All data stored within Indian territory
+
+GDPR/DPDP Act 2023 compliant data handling
+
+7.4 Performance Requirements
+
+System Availability: 99.9% uptime SLA
+
+API Response Time: < 500ms for dashboard queries
+
+Complaint Ingestion: Handles 10,000+ simultaneous submissions
+
+AI Processing: Complete pipeline < 5 seconds per complaint
+
+Dashboard Load: < 2 seconds for officer dashboard
+
+8. Implementation Roadmap
+
+Phase 1 – Foundation (Months 1–3)
+
+Infrastructure setup on government cloud (NIC/MeitY-empanelled)
+
+Citizen complaint submission app (mobile + web) development
+
+Officer dashboard core UI development
+
+Basic category-based complaint management without AI
+
+Integration with Aadhaar for officer authentication
+
+Pilot deployment in 5 villages of one mandal
+
+Phase 2 – AI Integration (Months 4–6)
+
+NLP-based semantic duplicate detection engine
+
+Image analysis pipeline for damage severity classification
+
+AI summary generation for grouped complaints
+
+Priority scoring formula implementation and calibration
+
+Pilot expansion to 50 villages across 2 districts
+
+Phase 3 – Advanced Features (Months 7–9)
+
+Village Health Score calculation and district dashboard
+
+Analytics and reporting module
+
+SMS interface for feature phone citizen submission
+
+Department assignment and workflow integration
+
+Multilingual support (Telugu + Hindi + English)
+
+Pilot expansion to 500 villages
+
+Phase 4 – State Rollout (Months 10–12)
+
+Full state deployment across all Sachivalayams
+
+Training and onboarding for all Sachivalayam officers
+
+Integration with existing AP government portals (MeeSeva, etc.)
+
+Public-facing village dashboard for citizen transparency
+
+Performance review and AI model recalibration
+
+9. Interactive Prototype Reference
+
+An interactive HTML/React prototype of the VPPRS Officer Dashboard has been developed to demonstrate the core user experience. The prototype demonstrates:
+
+Ranked village problem priority view with live Priority Scores
+
+AI duplicate detection and complaint grouping visualization
+
+AI-generated issue summaries replacing individual complaint reading
+
+Village Health Score dashboard with category-wise breakdown
+
+Complaint submission flow for citizen-facing interface
+
+Analytics panel with complaint trend visualization
+
+| Prototype Access The interactive prototype is available as a standalone HTML application demonstrating all major VPPRS features. Officers can navigate the full dashboard workflow including complaint review, priority ranking, Village Health Score, and escalation actions. Prototype environment: Available upon request for government review sessions. Technology: React.js with simulated AI outputs representing the full production system behavior. |
+
+
+The prototype is designed to demonstrate the officer experience without requiring a live AI backend. All AI outputs (summaries, priority scores, duplicate groupings) are pre-computed to accurately represent expected system behavior in production.
+
+10. Key Benefits & Expected Outcomes
+
+10.1 For Citizens
+
+Single-channel complaint submission via mobile, replacing visits to Sachivalayam
+
+Real-time status tracking from submission to resolution
+
+Anonymous submission option protecting privacy
+
+Assured that critical issues receive priority regardless of submission order
+
+10.2 For Sachivalayam Officers
+
+Eliminate reading of 42+ duplicate complaints — read 1 AI summary instead
+
+Data-driven prioritization removes subjective judgment from workload
+
+One-click escalation to district authorities for critical issues
+
+Performance metrics provide objective basis for officer evaluation
+
+10.3 For Government & Administration
+
+Real-time, district-wide view of village infrastructure conditions
+
+Objective Village Health Scores for budget allocation decisions
+
+Audit trail of all complaints, officer actions, and resolutions
+
+Identification of systemic issues (e.g., water supply failures across a district)
+
+Reduction in RTI petitions and court cases related to ignored complaints
+
+10.4 Projected Efficiency Gains
+
+Officer time on complaint reading: estimated 70–85% reduction
+
+Mean time to resolution for critical issues: estimated 40% reduction
+
+Complaint duplication overhead: estimated 80% reduction
+
+Budget allocation accuracy: improved by data-driven Village Health Score comparison
+
+11. Conclusion
+
+The Village Problem Priority Ranking System (VPPRS) represents a targeted, high-impact application of artificial intelligence to one of the most persistent challenges in village-level governance: making sense of hundreds of overlapping, unstructured complaints and directing government resources to where they are most urgently needed.
+
+VPPRS does not replace the Sachivalayam officer. It empowers the officer — removing the administrative burden of reading duplicate complaints, providing objective AI-generated summaries, and delivering a clear, ranked list of what the village needs most. The officer retains full decision authority; VPPRS provides the intelligence to exercise it effectively.
+
+The Village Health Score adds a second powerful dimension: enabling district and state officials to compare, monitor, and respond to village conditions at scale, making VPPRS not just an operational tool for officers but a strategic governance platform for leadership.
+
+| Recommendation The Department of Panchayati Raj & Rural Development is requested to approve a Phase 1 pilot of the VPPRS platform across one mandal (5 villages) with a review at the end of Month 3 before expansion. A working interactive prototype is available for demonstration to the Secretary and review committee at any time. |
+
+
+— End of Document —
+

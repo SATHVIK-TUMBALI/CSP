@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VPPRS - Village Problem Priority Ranking System</title>
+  
+  <!-- Font and Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet.js (GIS Mapping) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <!-- Chart.js (Analytics) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ================= WELCOME / PORTAL SELECTOR VIEW ================= -->
+  <div id="welcome-view" class="welcome-container">
+    <div class="welcome-card">
+      <div class="welcome-header">
+        <i class="fa-solid fa-microchip-ai welcome-logo"></i>
+        <h1>VPPRS</h1>
+        <h2>Village Problem Priority Ranking System</h2>
+        <p>Panchayati Raj &amp; Rural Development Department | Government of Andhra Pradesh</p>
+      </div>
+
+      <div class="portal-choices" id="portal-choices">
+        <!-- Citizen Selection Card -->
+        <div class="portal-card" id="btn-select-citizen">
+          <div class="portal-card-icon text-emerald bg-emerald-tint">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <h3>Citizen Portal</h3>
+          <p>Submit civic complaints, upload photo evidence, monitor real-time AI ingestion, and view public village health scores.</p>
+          <span class="portal-btn btn-emerald">Enter Citizen Portal <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+
+        <!-- Officer Selection Card -->
+        <div class="portal-card" id="btn-select-officer">
+          <div class="portal-card-icon text-indigo bg-blue-tint">
+            <i class="fa-solid fa-user-tie"></i>
+          </div>
+          <h3>Officer Portal</h3>
+          <p>Authorized Sachivalayam access. Review ranked village issues, perform field audits, verify reports, and allocate development funds.</p>
+          <span class="portal-btn btn-primary">Officer Log In <i class="fa-solid fa-right-from-bracket"></i></span>
+        </div>
+      </div>
+
+      <!-- Officer Login Card -->
+      <div class="login-card-wrapper hidden" id="login-card">
+        <button class="btn-back-portal" id="btn-back-to-portals">
+          <i class="fa-solid fa-arrow-left"></i> Back to selection
+        </button>
+        <h3>Officer Authentication</h3>
+        <p>Aadhaar eKYC / Sachivalayam credentials required</p>
+
+        <form id="officer-login-form">
+          <div class="form-group">
+            <label for="login-sec-id">Sachivalayam ID</label>
+            <input type="text" id="login-sec-id" required value="AP-PR-PEDAPADU-04">
+          </div>
+          <div class="form-group">
+            <label for="login-aadhaar">Aadhaar Card Number (eKYC simulation)</label>
+            <input type="text" id="login-aadhaar" required placeholder="XXXX XXXX 8901" maxlength="14">
+          </div>
+          <div class="form-group">
+            <label for="login-pass">Passcode</label>
+            <input type="password" id="login-pass" required value="••••••••">
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-block" id="btn-submit-login">
+            <i class="fa-solid fa-fingerprint"></i> Authenticate Biometric &amp; Log In
+          </button>
+        </form>
+        <div class="login-loading hidden" id="login-loader">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+          <p>Verifying Aadhaar Biometrics with UIDAI Registry...</p>
+        </div>
+      </div>
+
+      <div class="welcome-footer">
+        <p><i class="fa-solid fa-shield-halved text-emerald"></i> Integrated Sachivalayam Digital Governance Protocol</p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================= CITIZEN PORTAL SHELL ================= -->
+  <div id="citizen-portal" class="app-container hidden">
+    
+    <!-- Citizen Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-people-carry-box logo-icon text-emerald"></i>
+        </div>
+        <div class="brand-info">
+          <h1>VPPRS Public</h1>
+          <p>Citizen Services</p>
+        </div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="nav-item active" data-target="citizen-submit">
+            <i class="fa-solid fa-file-pen"></i>
+            <span>Submit Complaint</span>
+          </li>
+          <li class="nav-item" data-target="citizen-transparency">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <span>Village Health Score</span>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-outline btn-block btn-xs btn-logout" onclick="exitPortal()">
+          <i class="fa-solid fa-right-from-bracket"></i> Exit Portal
+        </button>
+        <p class="gov-text"><i class="fa-solid fa-shield-halved"></i> Govt of Andhra Pradesh</p>
+      </div>
+    </aside>
+
+    <!-- Citizen Main Content -->
+    <main class="main-content">
+      <header class="app-header">
+        <div class="header-left">
+          <h2>Pedapadu Village Citizen Portal <span class="badge-live"><span class="pulse"></span>Public Connection</span></h2>
+          <p class="header-sub font-semibold text-emerald">Panchayati Raj &amp; Rural Development Department</p>
+        </div>
+        
+        <div class="header-right">
+          <!-- Citizen Transparency Header Gauge -->
+          <div class="health-card" onclick="document.querySelector('.nav-item[data-target=\'citizen-transparency\']').click()">
+            <div class="health-indicator-circle">
+              <svg viewBox="0 0 36 36" class="circular-chart green">
+                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path class="circle" stroke-dasharray="82, 100" id="citizen-health-gauge" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <text x="18" y="20.35" class="percentage" id="citizen-health-val">82</text>
+              </svg>
+            </div>
+            <div class="health-meta">
+              <span class="label">Public Health Score</span>
+              <span class="status-text text-green" id="citizen-health-status">Good</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="view-container">
+        
+        <!-- View A: Submit Complaint Form -->
+        <section id="citizen-submit-view" class="app-view active">
+          <div class="citizen-layout">
+            <!-- Form Box -->
+            <div class="citizen-form-card">
+              <div class="card-header-accented">
+                <h3>Submit Public Complaint</h3>
+                <p>File a new civic issue. The VPPRS AI Engine will automatically analyze, geolocate, and group it.</p>
+              </div>
+              <form id="citizen-complaint-form" class="citizen-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="citizen-name">Your Name</label>
+                    <input type="text" id="citizen-name" placeholder="Enter your name (Optional)">
+                  </div>
+                  <div class="form-group">
+                    <label for="citizen-phone">Contact Number</label>
+                    <input type="tel" id="citizen-phone" placeholder="Enter mobile number">
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label for="comp-category">Issue Category <span class="required">*</span></label>
+                  <select id="comp-category" required class="custom-select">
+                    <option value="" disabled selected>Select issue category</option>
+                    <option value="Roads">Roads &amp; Culverts</option>
+                    <option value="Water Supply">Water Supply &amp; Borewells</option>
+                    <option value="Sanitation & Drainage">Sanitation &amp; Drainage</option>
+                    <option value="Street Lighting">Street Lighting &amp; Darkness</option>
+                    <option value="Education Infrastructure">Education / School Building</option>
+                    <option value="Healthcare Infrastructure">Healthcare / Clinic Equipment</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="comp-title">Short Description / Landmark <span class="required">*</span></label>
+                  <input type="text" id="comp-title" required placeholder="e.g. Broken drainage pipe near temple crossing">
+                </div>
+
+                <div class="form-group">
+                  <label for="comp-desc">Detailed Complaint Description <span class="required">*</span></label>
+                  <textarea id="comp-desc" rows="3" required placeholder="Provide details about the problem, who is affected, safety hazards, and how long it has been occurring..."></textarea>
+                </div>
+
+                <!-- GPS Map Selection -->
+                <div class="form-group">
+                  <label>Geotag Problem Location <span class="required">*</span> <span class="map-hint">(Click on map to drop pin)</span></label>
+                  <div id="citizen-map" class="form-map"></div>
+                  <div class="coords-row">
+                    <span><i class="fa-solid fa-location-dot"></i> Latitude: <strong id="selected-lat">16.6854</strong></span>
+                    <span>&nbsp;&nbsp;Longitude: <strong id="selected-lng">81.1895</strong></span>
+                    <button type="button" class="btn btn-outline btn-xs" id="btn-detect-gps" style="margin-left: auto; padding: 2px 8px; font-size: 11px; height: 24px; display: inline-flex; align-items: center; gap: 4px;">
+                      <i class="fa-solid fa-location-crosshairs text-blue"></i> Detect My Location
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Evidence Photo Upload -->
+                <div class="form-group">
+                  <label>Attach Evidence Photo</label>
+                  <div class="image-upload-wrapper">
+                    <input type="file" id="comp-image-file" accept="image/*" class="hidden">
+                    <div class="upload-trigger" id="image-upload-btn">
+                      <i class="fa-solid fa-cloud-arrow-up"></i>
+                      <span>Upload JPG/PNG photo of the issue</span>
+                    </div>
+                    <div class="upload-preview hidden" id="image-preview-container">
+                      <img id="image-preview" src="" alt="Complaint Preview">
+                      <button type="button" id="remove-image-btn" class="btn-remove-preview"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                  </div>
+                  <div class="mock-images-suggestion">
+                    <span>Or select a sample image:</span>
+                    <div class="mock-thumbs">
+                      <img class="mock-thumb" data-url="pothole.jpg" src="https://images.unsplash.com/photo-1515162305285-0293e4767cc2?w=150&q=80" alt="Potholes">
+                      <img class="mock-thumb" data-url="drain.jpg" src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=150&q=80" alt="Drain Overflow">
+                      <img class="mock-thumb" data-url="streetlight.jpg" src="https://images.unsplash.com/photo-1509024644558-2f56ce76c490?w=150&q=80" alt="Streetlight">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group checkbox-group">
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="comp-anonymous">
+                    <span class="checkmark"></span>
+                    Submit as Anonymous Citizen (hide identity on public feeds)
+                  </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-paper-plane"></i> Submit Complaint to AI Pipeline</button>
+              </form>
+            </div>
+
+            <!-- Ingestion Pipeline -->
+            <div class="pipeline-card">
+              <div class="card-header-accented">
+                <h3>AI Ingestion Pipeline</h3>
+                <p>Real-time status of your complaint processing</p>
+              </div>
+              <div class="pipeline-placeholder" id="pipeline-idle">
+                <div class="pipeline-loader">
+                  <i class="fa-solid fa-microchip-ai pulse-large"></i>
+                </div>
+                <h4>Awaiting Submission...</h4>
+                <p>Fill out the complaint form and click submit. You will watch the AI execute its 9-stage analysis, deduplicate against existing complaints, calculate priority scores, and update the officer dashboard in real-time.</p>
+              </div>
+              
+              <div class="pipeline-active hidden" id="pipeline-active-container">
+                <div class="pipeline-progress-bar-wrapper">
+                  <div class="pipeline-progress-fill" id="pipeline-progress"></div>
+                </div>
+                <div class="pipeline-stages" id="pipeline-stages-list"></div>
+                <div class="pipeline-summary-card hidden" id="pipeline-result-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View B: Public Transparency Dashboard -->
+        <section id="citizen-transparency-view" class="app-view">
+          <div class="transparency-layout">
+            
+            <!-- Health Score explanation -->
+            <div class="transparency-stats-section">
+              <div class="metric-card transparency-main-card">
+                <div class="health-indicator-circle large">
+                  <svg viewBox="0 0 36 36" class="circular-chart green" id="large-health-chart">
+                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <path class="circle" stroke-dasharray="82, 100" id="large-health-gauge" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                    <text x="18" y="20.35" class="percentage large-pct" id="large-health-val">82</text>
+                  </svg>
+                </div>
+                <div class="transparency-health-meta">
+                  <h3>Pedapadu Village Health Score</h3>
+                  <p>Calculated dynamically based on active unresolved public complaints and infrastructure category weights.</p>
+                  <div class="health-status-badge" id="large-health-status-badge">GOOD STATUS</div>
+                </div>
+              </div>
+
+              <!-- Category breakdown -->
+              <div class="transparency-card">
+                <h4>Infrastructure Category Status</h4>
+                <div class="category-breakdown-list" id="citizen-category-list">
+                  <!-- Filled via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Public Problems Feed (Transparency list) -->
+            <div class="transparency-feed-card">
+              <div class="card-header-accented">
+                <h3>Public Active Problems List</h3>
+                <p>Showing master active issues in Pedapadu. Citizen identities are kept strictly private.</p>
+              </div>
+              <div class="transparency-feed-list-wrapper">
+                <div class="transparency-feed-header">
+                  <div>Issue Detail</div>
+                  <div>Category</div>
+                  <div>Duplicate Reports</div>
+                  <div>Current Status</div>
+                </div>
+                <div class="transparency-feed-list" id="public-issues-list-container">
+                  <!-- Public issues loaded via JS -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+
+  <!-- ================= SECURE OFFICER PORTAL SHELL ================= -->
+  <div id="officer-portal" class="app-container hidden">
+    
+    <!-- Officer Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-landmark logo-icon"></i>
+        </div>
+        <div class="brand-info">
+          <h1>VPPRS Portal</h1>
+          <p>Sachivalayam Portal</p>
+        </div>
+      </div>
+      
+      <div class="officer-profile">
+        <div class="profile-avatar">
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+        <div class="profile-meta">
+          <h3>Officer Rama Rao</h3>
+          <span>Sachivalayam #409</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="nav-item active" data-target="officer-dashboard">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Ranked Problems</span>
+          </li>
+          <li class="nav-item" data-target="officer-analytics">
+            <i class="fa-solid fa-map-location-dot"></i>
+            <span>Analytics &amp; GIS Map</span>
+          </li>
+          <li class="nav-item" data-target="officer-district">
+            <i class="fa-solid fa-ranking-star"></i>
+            <span>Area Health Rankings</span>
+          </li>
+          <li class="nav-item" data-target="officer-register">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>Register Walk-in</span>
+          </li>
+          <li class="nav-item" data-target="officer-logs">
+            <i class="fa-solid fa-terminal"></i>
+            <span>System Logs &amp; AI</span>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="theme-switch-wrapper">
+          <i class="fa-solid fa-sun"></i>
+          <label class="theme-switch" for="checkbox">
+            <input type="checkbox" id="checkbox" checked />
+            <div class="slider round"></div>
+          </label>
+          <i class="fa-solid fa-moon"></i>
+        </div>
+        <button class="btn btn-outline btn-block btn-xs btn-logout" onclick="exitPortal()">
+          <i class="fa-solid fa-right-from-bracket text-rose"></i> Log Out
+        </button>
+        <p class="gov-text"><i class="fa-solid fa-circle-check text-emerald"></i> Session Active</p>
+      </div>
+    </aside>
+
+    <!-- Officer Main Content -->
+    <main class="main-content">
+      
+      <header class="app-header">
+        <div class="header-left">
+          <h2><span>Pedapadu Secretariat Dashboard</span> <span class="badge-live"><span class="pulse"></span> Active Session</span></h2>
+          <p class="header-sub">Government of Andhra Pradesh | Sachivalayam Officer Panel</p>
+        </div>
+        
+        <div class="header-right">
+          <!-- Officer Header Gauge -->
+          <div class="health-card">
+            <div class="health-indicator-circle">
+              <svg viewBox="0 0 36 36" class="circular-chart green" id="officer-health-chart">
+                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path class="circle" stroke-dasharray="82, 100" id="officer-health-gauge" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <text x="18" y="20.35" class="percentage" id="officer-health-val">82</text>
+              </svg>
+            </div>
+            <div class="health-meta">
+              <span class="label">Village Health Score</span>
+              <span class="status-text text-green" id="officer-health-status">Good</span>
+            </div>
+          </div>
+
+          <div class="header-stats">
+            <div class="header-stat-box">
+              <span class="val text-rose" id="stats-unresolved">7</span>
+              <span class="lbl">Unresolved</span>
+            </div>
+            <div class="header-stat-box">
+              <span class="val text-emerald" id="stats-resolved">142</span>
+              <span class="lbl">Resolved</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="view-container">
+
+        <!-- View 1: Secure Dashboard (Ranked list) -->
+        <section id="officer-dashboard-view" class="app-view active">
+          <!-- Metrics Row -->
+          <div class="metrics-row">
+            <div class="metric-card">
+              <div class="card-icon bg-rose-tint text-rose">
+                <i class="fa-solid fa-circle-exclamation"></i>
+              </div>
+              <div class="card-info">
+                <h3>Critical Problems</h3>
+                <h2 id="card-critical">3</h2>
+                <p>Require immediate action</p>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="card-icon bg-amber-tint text-amber">
+                <i class="fa-solid fa-arrows-spin"></i>
+              </div>
+              <div class="card-info">
+                <h3>Duplicates Merged</h3>
+                <h2 id="card-merged">217</h2>
+                <p>75% processing workload saved</p>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="card-icon bg-blue-tint text-blue">
+                <i class="fa-solid fa-clock"></i>
+              </div>
+              <div class="card-info">
+                <h3>Avg. Resolution</h3>
+                <h2>3.8 Days</h2>
+                <p>42% faster than last month</p>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="card-icon bg-emerald-tint text-emerald">
+                <i class="fa-solid fa-people-group"></i>
+              </div>
+              <div class="card-info">
+                <h3>Active Citizens</h3>
+                <h2 id="card-citizens">239</h2>
+                <p>Engaged in civic reports</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-split">
+            <!-- Left Side: Ranked Issues List -->
+            <div class="list-section">
+              <div class="section-header">
+                <div class="section-title-group">
+                  <h3>Ranked Village Problems (Officer View)</h3>
+                  <p>AI-Prioritized ground issues sorted dynamically</p>
+                </div>
+                <div class="filter-bar">
+                  <div class="search-wrapper">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="issue-search" placeholder="Search issues...">
+                  </div>
+                  <select id="filter-category" class="custom-select">
+                    <option value="All">All Categories</option>
+                    <option value="Roads">Roads &amp; Culverts</option>
+                    <option value="Water Supply">Water Supply</option>
+                    <option value="Sanitation & Drainage">Sanitation &amp; Drainage</option>
+                    <option value="Street Lighting">Street Lighting</option>
+                    <option value="Education Infrastructure">Education</option>
+                    <option value="Healthcare Infrastructure">Healthcare</option>
+                  </select>
+                  <select id="filter-status" class="custom-select">
+                    <option value="All">All Statuses</option>
+                    <option value="Pending">Pending Review</option>
+                    <option value="Verified">Verified</option>
+                    <option value="Escalated">Escalated</option>
+                    <option value="Resolved">Resolved</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="ranked-list-wrapper">
+                <div class="list-table-header">
+                  <div class="col-rank">Rank</div>
+                  <div class="col-problem">Problem &amp; AI Summary</div>
+                  <div class="col-category">Category</div>
+                  <div class="col-reports">Reports</div>
+                  <div class="col-score">Score</div>
+                  <div class="col-status">Status</div>
+                </div>
+                <div class="ranked-list" id="ranked-issues-container">
+                  <!-- Issues list loaded via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Side: Detailed Issue View Drawer / Panel -->
+            <div class="detail-section" id="detail-pane-container">
+              <div class="detail-placeholder" id="detail-placeholder">
+                <i class="fa-solid fa-folder-open"></i>
+                <h4>No Issue Selected</h4>
+                <p>Select a problem from the ranked list to view detailed analytics, citizen names, photos, locations, and actions.</p>
+              </div>
+              <div class="detail-content hidden" id="detail-pane"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 2: Analytics & Map -->
+        <section id="officer-analytics-view" class="app-view">
+          <div class="analytics-layout">
+            <div class="gis-map-panel">
+              <div class="panel-header">
+                <h3><i class="fa-solid fa-earth-asia"></i> Village GIS Complaint Heatmap</h3>
+                <span id="map-legend-pills">
+                  <span class="legend-pill critical">Critical (90+)</span>
+                  <span class="legend-pill high">High (75-89)</span>
+                  <span class="legend-pill medium">Medium (50-74)</span>
+                  <span class="legend-pill low">Low (&lt;50)</span>
+                </span>
+              </div>
+              <div id="analytics-gis-map" class="analytics-map"></div>
+            </div>
+
+            <div class="charts-panel">
+              <div class="chart-card">
+                <h4>Complaint Category Distribution</h4>
+                <div class="chart-container">
+                  <canvas id="categoryChart"></canvas>
+                </div>
+              </div>
+              <div class="chart-card">
+                <h4>Weekly Complaint Trends</h4>
+                <div class="chart-container">
+                  <canvas id="trendChart"></canvas>
+                </div>
+              </div>
+              <div class="chart-card">
+                <h4>Average Resolution Time (Days)</h4>
+                <div class="chart-container">
+                  <canvas id="resolutionChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 3: District Rankings -->
+        <section id="officer-district-view" class="app-view">
+          <div class="district-layout">
+            <div class="leaderboard-card">
+              <div class="card-header-accented" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <div>
+                  <h3>Panchayat Health Rankings (Mandal Level)</h3>
+                  <p>Real-time Village Health Scores across Pedapadu Mandal, Eluru District</p>
+                </div>
+                <div style="background-color: var(--bg-input); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 8px; text-align: center; min-width: 140px;">
+                  <span style="font-size: 9px; color: var(--text-muted); text-transform: uppercase; display: block; font-weight: 600;">Mandal Avg Health</span>
+                  <strong class="text-yellow" id="mandal-avg-health" style="font-size: 18px; font-weight: 700; font-family: 'Outfit';">66.2</strong>
+                </div>
+              </div>
+              <div class="leaderboard-table-wrapper">
+                <table class="styled-table">
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Gram Panchayat</th>
+                      <th>Active Unresolved</th>
+                      <th>Resolved (MTD)</th>
+                      <th>Primary Issue</th>
+                      <th>Village Health Score</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="district-leaderboard-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 4: System Logs & ML Status -->
+        <section id="officer-logs-view" class="app-view">
+          <div class="logs-layout">
+            <div class="logs-console-card">
+              <div class="console-header">
+                <div class="console-title">
+                  <span class="status-dot pulsing"></span>
+                  <h3>AI Pipeline Console (Kafka Stream)</h3>
+                </div>
+                <div class="console-actions">
+                  <button class="btn btn-outline btn-xs" id="clear-console-btn"><i class="fa-solid fa-trash-can"></i> Clear Console</button>
+                  <button class="btn btn-outline btn-xs" id="pause-console-btn"><i class="fa-solid fa-pause"></i> Pause Stream</button>
+                </div>
+              </div>
+              <div class="console-body" id="logs-console"></div>
+            </div>
+
+            <div class="ai-models-status-card">
+              <h4>Active Machine Learning Models</h4>
+              <div class="model-status-list">
+                <div class="model-status-item">
+                  <div class="model-meta">
+                    <h5>Sentence-BERT</h5>
+                    <p>paraphrase-multilingual-MiniLM-L12-v2</p>
+                  </div>
+                  <div class="model-state">
+                    <span class="badge badge-emerald">Online</span>
+                    <span class="latency">120ms</span>
+                  </div>
+                </div>
+                <div class="model-status-item">
+                  <div class="model-meta">
+                    <h5>YOLOv8</h5>
+                    <p>Infrastructure Damage Object Detection</p>
+                  </div>
+                  <div class="model-state">
+                    <span class="badge badge-emerald">Online</span>
+                    <span class="latency">340ms</span>
+                  </div>
+                </div>
+                <div class="model-status-item">
+                  <div class="model-meta">
+                    <h5>OpenAI CLIP</h5>
+                    <p>Image Embedding Vectorizer</p>
+                  </div>
+                  <div class="model-state">
+                    <span class="badge badge-emerald">Online</span>
+                    <span class="latency">210ms</span>
+                  </div>
+                </div>
+                <div class="model-status-item">
+                  <div class="model-meta">
+                    <h5>Mistral-7B-Instruct</h5>
+                    <p>Fine-tuned Telugu/English Summarizer</p>
+                  </div>
+                  <div class="model-state">
+                    <span class="badge badge-emerald">Online</span>
+                    <span class="latency">1.8s</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="db-stats-card">
+                <h4>Vector DB Proximity (Qdrant)</h4>
+                <div class="db-stat-item">
+                  <span>Cosine Similarity Threshold</span>
+                  <strong>0.85</strong>
+                </div>
+                <div class="db-stat-item">
+                  <span>GIS Clustering Radius</span>
+                  <strong>150 meters</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View 5: Officer Walk-in Registration -->
+        <section id="officer-register-view" class="app-view">
+          <div class="citizen-layout">
+            <div class="citizen-form-card">
+              <div class="card-header-accented" style="background: linear-gradient(135deg, var(--bg-sidebar) 0%, rgba(79,70,229,0.06) 100%);">
+                <h3>Register Walk-in Citizen Complaint</h3>
+                <p>Register a complaint on behalf of a citizen visiting the Sachivalayam counter. Geotag location and log officer notes.</p>
+              </div>
+              <form id="officer-register-form" class="citizen-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="off-citizen-name">Citizen Name <span class="required">*</span></label>
+                    <input type="text" id="off-citizen-name" required placeholder="Enter citizen's full name">
+                  </div>
+                  <div class="form-group">
+                    <label for="off-citizen-phone">Citizen Phone Number <span class="required">*</span></label>
+                    <input type="tel" id="off-citizen-phone" required placeholder="Enter mobile number">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="off-citizen-aadhaar">Citizen Aadhaar Number (Verification)</label>
+                    <input type="text" id="off-citizen-aadhaar" placeholder="XXXX XXXX 1234" maxlength="14">
+                  </div>
+                  <div class="form-group">
+                    <label for="off-comp-category">Issue Category <span class="required">*</span></label>
+                    <select id="off-comp-category" required class="custom-select">
+                      <option value="" disabled selected>Select category</option>
+                      <option value="Roads">Roads &amp; Culverts</option>
+                      <option value="Water Supply">Water Supply &amp; Borewells</option>
+                      <option value="Sanitation & Drainage">Sanitation &amp; Drainage</option>
+                      <option value="Street Lighting">Street Lighting &amp; Darkness</option>
+                      <option value="Education Infrastructure">Education / School Building</option>
+                      <option value="Healthcare Infrastructure">Healthcare / Clinic Equipment</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div class="form-group">
+                  <label for="off-comp-title">Problem Summary / Landmark <span class="required">*</span></label>
+                  <input type="text" id="off-comp-title" required placeholder="e.g. Clogged sewer line behind public library">
+                </div>
+
+                <div class="form-group">
+                  <label for="off-comp-desc">Detailed Description <span class="required">*</span></label>
+                  <textarea id="off-comp-desc" rows="3" required placeholder="Provide full details of the issue verbalized by the citizen..."></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label>Geotag Problem Location <span class="required">*</span> <span class="map-hint">(Click on map to drop pin)</span></label>
+                  <div id="officer-register-map" class="form-map"></div>
+                  <div class="coords-row">
+                    <span><i class="fa-solid fa-location-dot"></i> Latitude: <strong id="off-selected-lat">16.6854</strong></span>
+                    <span>&nbsp;&nbsp;Longitude: <strong id="off-selected-lng">81.1895</strong></span>
+                    <button type="button" class="btn btn-outline btn-xs" id="btn-off-detect-gps" style="margin-left: auto; padding: 2px 8px; font-size: 11px; height: 24px; display: inline-flex; align-items: center; gap: 4px;">
+                      <i class="fa-solid fa-location-crosshairs text-blue"></i> Detect Location
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="off-field-notes">Officer Verification Field Notes (Optional)</label>
+                  <textarea id="off-field-notes" rows="2" placeholder="Add details from immediate check, estimated severity ratings..."></textarea>
+                </div>
+
+                <div class="form-group checkbox-group">
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="off-pre-verify" checked>
+                    <span class="checkmark"></span>
+                    Mark as Immediately Field-Verified (adds +5 verification points to score)
+                  </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-clipboard-check"></i> Register Walk-in &amp; Run AI Pipeline</button>
+              </form>
+            </div>
+
+            <!-- Ingestion Pipeline representation on Officer side -->
+            <div class="pipeline-card">
+              <div class="card-header-accented">
+                <h3>AI Ingestion Pipeline (Walk-in Registration)</h3>
+                <p>Real-time status of registration processing</p>
+              </div>
+              <div class="pipeline-placeholder" id="off-pipeline-idle">
+                <div class="pipeline-loader">
+                  <i class="fa-solid fa-microchip-ai pulse-large"></i>
+                </div>
+                <h4>Awaiting Walk-in Registration...</h4>
+                <p>Fill out the walk-in form on the left and click Register. The VPPRS AI Engine will run the 9-stage checks and immediately slot it into the ranked list.</p>
+              </div>
+              
+              <div class="pipeline-active hidden" id="off-pipeline-active-container">
+                <div class="pipeline-progress-bar-wrapper">
+                  <div class="pipeline-progress-fill" id="off-pipeline-progress"></div>
+                </div>
+                <div class="pipeline-stages" id="off-pipeline-stages-list"></div>
+                <div class="pipeline-summary-card hidden" id="off-pipeline-result-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ================= AREA DETAILS MODAL ================= -->
+  <div id="area-details-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="modal-gp-name">Koppaka Gram Panchayat</h3>
+          <p id="modal-gp-mandal">Pedapadu Mandal | Eluru District</p>
+        </div>
+        <button class="btn-close-modal" id="btn-close-area-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- GP Quick Stats -->
+        <div class="gp-stats-grid">
+          <div class="gp-stat-box">
+            <span class="lbl">Health Score</span>
+            <strong id="modal-gp-health" class="text-yellow">72/100</strong>
+          </div>
+          <div class="gp-stat-box">
+            <span class="lbl">Active Unresolved</span>
+            <strong id="modal-gp-active" class="text-rose">14</strong>
+          </div>
+          <div class="gp-stat-box">
+            <span class="lbl">Resolved MTD</span>
+            <strong id="modal-gp-resolved" class="text-emerald">98</strong>
+          </div>
+          <div class="gp-stat-box">
+            <span class="lbl">GP Status</span>
+            <span class="badge-status pending" id="modal-gp-status">Needs Attention</span>
+          </div>
+        </div>
+
+        <!-- Problems list -->
+        <div class="modal-section-title">Ranked Infrastructure Issues</div>
+        <div class="modal-problems-list" id="modal-gp-problems-container">
+          <!-- Filled dynamically via JS -->
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascript Modules -->
+  <script src="app.js"></script>
+</body>
+</html>
